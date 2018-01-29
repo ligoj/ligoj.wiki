@@ -1,5 +1,5 @@
 # What is a plugin ?
-A single jar (archive) containing binaries (Java class files), configuration extensions and static resources served with [webjars](https://www.webjars.org/).
+A single jar (archive) containing binaries (Java class files), configuration extensions and static resources.
 A plugin can be:
 - A service provider, for sample: [plugin-id](https://github.com/ligoj/plugin-id), [plugin-vm](https://github.com/ligoj/plugin-vm).
 - A tool, implementing a service, for sample: [plugin-id-ldap](https://github.com/ligoj/plugin-id-ldap), [plugin-vm-aws](https://github.com/ligoj/plugin-aws)
