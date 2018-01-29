@@ -6,7 +6,7 @@ There are two security levels:
 - Resource access
 
 # URL access
-This security levels is only there to segregate "types" of users, like admin and simple users for sample.
+This security levels are only there to segregate "types" of users, like admin and simple users for sample.
 This a RBAC, top-level URL pattern filter. Users are associated to roles, and permissions are associated to roles.
 A permission give access to an URL (a pattern) for a specific HTTP method. As ligoj follows the REST best practices, `GET` would grant a read-only access to the application. Whereas `POST`, `PUT` and `DELETE` methods grant a write access.
 All roles and permissions can be updated at runtime with immediate apply. You can manage this from [/#/system/role](http://localhost:8080/ligoj/#/system/role) and [/#/system/user](http://localhost:8080/ligoj/#/system/user)
@@ -20,22 +20,22 @@ This security level gives read or write access with propagation option to a reso
 Terms:
 * User: a user defined in the system
 * Principal: The principal authenticated user.
-* Group: A set of users of users. A group can be within another groups. A user can be member of any number of groups. Note that a group may not be empty depending on the underlining IAM provider, but a virtual and invisible user may be kept to handle empty groups.
-* Company: A set of users. A company can be within another a single commpany. A user is member of exactly one company.
+* Group: A set of users of users. A group can be within another groups. A user can be member of any number of groups. Note that a group may not be empty depending on the underlining IAM provider, but a virtual and invisible user may be kept for empty groups.
+* Company: A set of users. A company can be within another a single company. A user is member of exactly one company.
 * Container: Company or group.
-* Tree: An abstract hierachical path. (todo) A bit difficult to explain for now.
+* Tree: An abstract hierarchical path. (to-do) A bit difficult to explain for now...
 * Resource: Container, user or a tree.
 * Delegate: Is a read permission given to a receiver for a container.
   * A receiver can be any resource. The delegate receiver's type is either "USER", "GROUP" or "COMPANY".
   * There is a "write" flag allowing to write in this container.
   * There is also a "admin" flag allowing to the receiver to share this delegate to another visible resource.
 
-Bahaviors:
+Behaviors:
 * All delegates are applied at real time.
 * A receiver gets the permission for all containers inside the associated delegate's container.
-* A container is visible for a principal if it exists at least one delegate to this principal for this container or it's parent container.
-* An user is visible for a principal if it exists at least one delegate to this principal for a company this user belongs to.
-* A container is visible for a principal if it exists at least one delegate to this principal for this container or it's parent container.
+* A container is visible for a principal if it exists at least one delegate to this principal for this container or its parent container.
+* A user is visible for a principal if it exists at least one delegate to this principal for a company this user belongs to.
+* A container is visible for a principal if it exists at least one delegate to this principal for this container or its parent container.
 * A container can be created inside another container by a principal if it exists at least one delegate to this principal with a write flag for this parent container.
 * A user can be created or updated by the principal if it exists at least one delegate to this principal with a write flag for the user's company.
 * A user's group can be added or removed by the principal if it exists at least one delegate to this principal with a write flag for this group.
@@ -47,10 +47,10 @@ Bahaviors:
   * Either the receiver is a company the principal is member of, directly or not. Type is "COMPANY".
 
 Additional security obfuscation:
-* An existing resource but not visible for the pricipal is exactly reported as a non existing resource
-* A visible read-only resource updated by the principal is refused and also reported in logs as an attempt
+* An existing resource but not visible for the principal is exactly reported as a non-existing resource
+* A visible read-only resource updated by the principal is refused and reported in logs as an attempt
 
-Relvant resources:
+Relevant resources:
 * GroupResource
 * UserOrgResource
 * CompanyResource
