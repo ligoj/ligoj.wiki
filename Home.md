@@ -1,1 +1,1 @@
-This wiki explains the main mechanismes of [ligoj](https://github.com/ligoj/ligoj), plugins, security,..
+This wiki explains the main mechanisms of [ligoj](https://github.com/ligoj/ligoj), plugins, security,..
