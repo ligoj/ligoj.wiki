@@ -13,6 +13,8 @@ Always use simple words. Long words  :
 * take some useless spaces in your editor and your mind
 * increase conventional naming entropy in the team
 
+Lines length is `120` chars for code and comments.
+
 Every technical name (variable, URL, API component) exposed to end user must be written in lower case.
 
 Use patterns for packages or name for files of the same type as described in the bellow table.
