@@ -36,8 +36,17 @@ quit
 ```
 docker run --name ligoj-db -d -p 3306:3306 -e MYSQL_RANDOM_ROOT_PASSWORD=yes -e MYSQL_DATABASE=ligoj -e MYSQL_USER=ligoj -e MYSQL_PASSWORD=ligoj -d mysql:5.7
 ```
+# Building
 
-# Run the code
+Docker build (ARG) variables:
+
+```
+NEXUS_URL : Repository base host used to download the WAR files
+VERSION   : Ligoj version, used to build the WAR_URL
+WAR_URL   : Full WAR URL, built from NEXUS_URL and VERSION
+```
+
+# Running
 
 ## With Maven CLI
 
@@ -53,8 +62,6 @@ From your IDE, without Maven runner (but Maven classpath contribution), create a
 
 ```
 org.ligoj.boot.api.Application
-```
-```
 org.ligoj.boot.web.Application
 ```
 
@@ -84,8 +91,6 @@ Bintray
 mvn deploy -Dgpg.skip=false -Psources,javadoc,bintray,minify -DskipTests=true
 ```
 
-# Styles and setup notices
+# Setup notices
 
 For java enable, when using Eclipse compiler, enable 'Store information about method parameters (usable with reflection)' in general preferences/Java/Compiler
-
-Lines length is `120` chars for code and comments.
