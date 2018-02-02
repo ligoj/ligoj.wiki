@@ -21,7 +21,7 @@ Use patterns for packages or name for files of the same type as described in the
 |----|----|----|
 |All|	ASCII|	ASCII|
 |All|JavaSript syntax|main/...|--> See Standard JS, happiness style, only on Atom and SonarQube|
-|All| Java syntax|lower case package, [a-z]+ in src/main/java or src/test/java,|--> SonarQube profile enbaled on your project, only on Eclipse and SonarQube|
+|All| Java syntax|lower case package, [a-z]+ in src/main/java or src/test/java,|--> SonarQube profile enabled on your project, only on Eclipse and SonarQube|
 |All| HTML syntax|main/...|--> Bootstrap Linter, only on Atom and SonarQube|
 |JAX-RS| resources|...resource....|...Resource.java, use nouns, camel case|
 |Spring Data Repository||...repository...|...Repository.java, use nouns, camel case|
@@ -53,9 +53,9 @@ Every Java Code line must be covered. Even "getter", if not:
 
 ### Test
 
-JUnit test class must reffer to the test class in the JavaDoc with a link, and should contain a field named `resource` of the corresponding type.
+JUnit5 (no JUnit4) test class must refer to the test class in the JavaDoc with a link, and should contain a field named `resource` of the corresponding type.
 
-The name of test class fo XXX should be named XXXTest, in the same package.
+The name of test class for `XXX` should be named `XXXTest`, in the same package.
 
 The name of each test function should match to the corresponding tested function.
 
@@ -63,13 +63,13 @@ Prefer test of resources over the repositories.
 
 ## REST
 
-Root path of a JAX-RS resource should match with the class name and the related antity JPA . Non unique related JPA entity is accepted and name shoud match to main feature. Only nouns are accepted.
+Root path of a JAX-RS resource should match with the class name and the related entity JPA . Non unique related JPA entity is accepted and name should match to main feature. Only nouns are accepted.
 
 All JAX-RS path, query, path parameters and form parameters must be in lower case and must be nouns. Avoid if possible the composed nouns; for sample "business-hours" should be replaced by "hours" when there is only one type of hours in the parameters. However, it's possible to use a different java parameter name in this case.
 
 Add as much as possible JSR-303 annotation on your beans (`@NotNull`, `@Size`,..) By default all parameters without annotations are `@NotNull` and all properties are `@Nullable`. Cascaded bean validation still requires `@Valid` on cascaded property.
 
-Dont use try/catch block for technical exception handling. Use them only to handle business rule and BusinessException class.
+Dont use try/catch block for technical exception handling. Use them only to handle business rule and `BusinessException` class.
 
 ## Linters (helpers)
 SonarQube, ... (to complete), see the badges for the complete list.
