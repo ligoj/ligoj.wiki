@@ -1,5 +1,5 @@
 # Introduction
-This topic is talking about RBAC mechanism implemented in this application. This is the far most complex feature.
+This topic is talking about [O]RBAC mechanism implemented in this application. This is the far most complex feature.
 
 There are two security levels:
 - URL access (easy part)
