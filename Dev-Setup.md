@@ -8,10 +8,81 @@ Configuring a development environment
 * IDE [IntelliJ](https://www.jetbrains.com/idea/) or [Eclipse (java package)](http://www.eclipse.org/downloads/eclipse-packages/) + [Lombok](https://projectlombok.org/)
 * (recommended) [Docker](https://www.docker.com/)
 * (recommended) [Maven 3.5.2+](https://maven.apache.org/download.cgi)
+* A MySQL (or another compatible) database
 
-## Other
+## Everything else
 
-[Visual Studio Code](https://code.visualstudio.com/)
+* [Visual Studio Code](https://code.visualstudio.com/)
+* npm
+
+# Database setup
+
+For the below samples, we need a MySQL server for `ligoj-api` container.
+
+Note: At the first start, schema is updated/created and the initial data is inserted into the database.
+
+## With your own database
+
+```sql
+mysql --user=root
+CREATE DATABASE `ligoj` DEFAULT CHARACTER SET utf8 DEFAULT COLLATE utf8_bin;
+GRANT ALL PRIVILEGES ON `ligoj`.*  TO 'ligoj'@'localhost' IDENTIFIED BY 'ligoj';
+FLUSH PRIVILEGES;
+quit
+```
+
+## With a fresh new database 
+
+```
+docker run --name ligoj-db -d -p 3306:3306 -e MYSQL_RANDOM_ROOT_PASSWORD=yes -e MYSQL_DATABASE=ligoj -e MYSQL_USER=ligoj -e MYSQL_PASSWORD=ligoj -d mysql:5.7
+```
+
+# Run the code
+
+## With Maven CLI
+
+```
+git clone https://github.com/ligoj/ligoj
+mvn spring-boot:run -f app-api/pom.xml& 
+mvn spring-boot:run -f app-ui/pom.xml&
+```
+
+## With your IDE
+
+From your IDE, without Maven runner (but Maven classpath contribution), create and execute 2 run configurations with the following main classes :
+
+```
+org.ligoj.boot.api.Application
+```
+```
+org.ligoj.boot.web.Application
+```
+
+Notes these launchers (*.launch) are already configured for Eclipse.
+See [Wiki page](https://github.com/ligoj/ligoj/wiki/Dev-Setup) for more information.
+
+# Packaging
+
+When the WAR is built you can enable minified CSS/JS with the maven profile 'minify'. This requires 'clean-css-cli' NPM module.
+
+```
+npm install clean-css-cli -g
+mvn clean package -Pminifiy -DskipTests=true
+```
+
+# Deploying
+
+Nexus OSS
+
+```
+mvn clean deploy -Dgpg.skip=false -Psources,javadoc,minify -DskipTests=true
+```
+
+Bintray
+
+```
+mvn deploy -Dgpg.skip=false -Psources,javadoc,bintray,minify -DskipTests=true
+```
 
 # Styles and setup notices
 
