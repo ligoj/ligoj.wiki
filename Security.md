@@ -15,20 +15,26 @@ All roles and permissions can be updated at runtime with immediate apply. You ca
 For this real time URL access, the system uses EhCache. So, if you want to update theses authorizations directly in the database, without using REST services, invalidate `authorizations` cache there [/#/system/cache](http://localhost:8080/ligoj/#/system/cache)
 
 # Resource access
+
 This security level gives read or write access with propagation option to a resource for another resource.
-## Basics
-Terms:
+
+## Terms
+
+Many terms are used in this documentations and the definitions will make the lighter further explanations: 
 * User: a user defined in the system
-* Principal: The principal authenticated user.
+* Principal: The current authenticated user.
 * Group: A set of users of users. A group can be within another groups. A user can be member of any number of groups. Note that a group may not be empty depending on the underlining IAM provider, but a virtual and invisible user may be kept for empty groups.
 * Company: A set of users. A company can be within another a single company. A user is member of exactly one company.
 * Container: Company or group.
+* Node: A service, tool or tool instance, see the Subscription documentation.
 * Tree: An abstract hierarchical path. (to-do) A bit difficult to explain for now...
-* Resource: Container, user or a tree.
+* Resource: Container, user, node or a tree.
 * Delegate: Is a read permission given to a receiver for a container.
   * A receiver can be any resource. The delegate receiver's type is either "USER", "GROUP" or "COMPANY".
   * There is a "write" flag allowing to write in this container.
   * There is also a "admin" flag allowing to the receiver to share this delegate to another visible resource.
+* Project: A team owning a set of subscriptions, see the Subscription documentation
+* Project leader: The main contact of the project, and default manager of the project
 
 Behaviors:
 * All delegates are applied at real time.
@@ -45,12 +51,13 @@ Behaviors:
   * Either the receiver is the principal himself. Type is "USER"
   * Either the receiver is a group the principal is member of, directly or not. Type is "GROUP".
   * Either the receiver is a company the principal is member of, directly or not. Type is "COMPANY".
+* A project is visible if there is at least one visible group subscribed by this project or, if the principal user is the team leader.
 
 Additional security obfuscation:
 * An existing resource but not visible for the principal is exactly reported as a non-existing resource
 * A visible read-only resource updated by the principal is refused and reported in logs as an attempt
 
-Relevant resources:
+Relevant IAM resources:
 * GroupResource
 * UserOrgResource
 * CompanyResource
