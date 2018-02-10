@@ -7,15 +7,15 @@
 
 # Source
 
-Always use simple words. Long words  :
+Always use simple words. Because long words  :
 * are long to type
-* increase syntax/lexical faults
+* increase syntax/lexical typos
 * take some useless spaces in your editor and your mind
-* increase conventional naming entropy in the team
+* increase the conventional naming entropy in the team
 
 Lines length is `120` chars for code and comments.
 
-Every technical name (variable, URL, API component) exposed to end user must be written in lower case.
+Every technical name (variable, URL, API component) exposed to end user must be written in lower case. In addition, for non-local names (Classes, HTML identifiers, CSS classes, function) avoid using 'trimmed' nouns such as: `passwd` (`password`), `param` (`parameter`), `gen` (`generate`), `init` (`initialize`),...
 
 Use patterns for packages or name for files of the same type as described in the bellow table.
 
@@ -24,7 +24,7 @@ Use patterns for packages or name for files of the same type as described in the
 |All|	ASCII|	ASCII|
 |All|JavaSript syntax|main/...|--> See Standard JS, happiness style, only on Atom and SonarQube|
 |All| Java syntax|lower case package, [a-z]+ in src/main/java or src/test/java,|--> SonarQube profile enabled on your project, only on Eclipse and SonarQube|
-|All| HTML syntax|main/...|--> Bootstrap Linter, only on Atom and SonarQube|
+|All| HTML syntax|main/...|--> Bootstrap Linter, only on Visual Source Code and SonarQube|
 |JAX-RS| resources|...resource....|...Resource.java, use nouns, camel case|
 |Spring Data Repository||...repository...|...Repository.java, use nouns, camel case|
 |Exception|near the using components, but not in a "exception" package|...Exception.java, camel case|
@@ -45,7 +45,7 @@ Keep the code the most simple as possible. For sample :
 * In resources, keep standard the names for CRUD operations. For sample `deleteUser` sould be named `delete` in a resource named `UserResource`.
 * Prefer HTTP method type over HTTP path : `@DELETE /user` for deletion, and not `@POST /user/delete`
 * Prefer path parameters over the body when there are only one or two parameters
-* Use singular (not plural) for resources. This might hurt your feeling regarding the discussions over Internet about plural vs singular of REST resources.
+* Use singular (not plural) for resources. This might hurt your feeling regarding the discussions over other practices about plural vs singular of REST resources.
 
 ### About coverage
 
@@ -57,7 +57,7 @@ Every Java Code line must be covered. Even "getter", if not:
 
 JUnit5 (no JUnit4) test class must refer to the test class in the JavaDoc with a link, and should contain a field named `resource` of the corresponding type.
 
-The name of test class for `XXX` should be named `XXXTest`, in the same package.
+The name of test class for `Xyz` should be named `XyzTest`, in the same package.
 
 The name of each test function should match to the corresponding tested function.
 
