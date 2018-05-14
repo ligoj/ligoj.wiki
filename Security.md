@@ -11,15 +11,13 @@ This a RBAC, top-level URL pattern filter. Users are associated to roles, and pe
 More information about this security level is available [there](https://github.com/ligoj/bootstrap/wiki/Security)
 
 # Resource access
-
-This security level gives read or write access with propagation option to a resource for another resource. This level is managed by a IAM plug-in.
+This security level gives read or write access with propagation option to a resource for another resource. This level can be augmented by a [plugin-id](https://github.com/ligoj/plugin-id) or a IAM provider such as [plugin-iam-node](https://github.com/ligoj/plugin-iam-node).
 
 ## Terms
-
 Many terms are used in this documentations and the definitions will make the lighter further explanations: 
-* User: a user defined in the identity system
+* User: a user defined in the IAM system
 * Principal: The current authenticated user.
-* System Administrator: Corresponds to a root principal
+* System Administrator: A user (IAM or not) having a full API access. See [bootstrap/wiki/Security](https://github.com/ligoj/bootstrap/wiki/Security)
 * Group: A set of users of users. A group can be within another groups. A user can be member of any number of groups. Note that a group may not be empty depending on the underlining IAM provider, but a virtual and invisible user may be kept for empty groups.
 * Company: A set of users. A company can be within another a single company. A user is member of exactly one company.
 * Container: Company or group.
