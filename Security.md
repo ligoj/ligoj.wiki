@@ -1,19 +1,50 @@
 # Introduction
 This topic is talking about [O]RBAC mechanism implemented in this application. This is the far most complex feature.
 
-There are two security levels:
-- URL access (easy part)
-- Resource access
+The ordered implied security levels:
+1. [URL access granted by static configuration](#url-access-granted-by-static-configuration)
+2. [URL access granted by RBAC](#url-access-granted-by-rbac)
+3. [Resource access](#resource-access) granted by ORBAC
 
-# URL access
-This security levels are only there to segregate "types" of users, like admin and simple users for sample.
-This a RBAC, top-level URL pattern filter. Users are associated to roles, and permissions are associated to roles.
-More information about this security level is available [there](https://github.com/ligoj/bootstrap/wiki/Security)
+# Access and authorization
+## URL access granted by static configuration
 
-# Resource access
-This security level gives read or write access with propagation option to a resource for another resource. This level can be augmented by a [plugin-id](https://github.com/ligoj/plugin-id) or a IAM provider such as [plugin-iam-node](https://github.com/ligoj/plugin-iam-node).
+The security design is based on the `app-ui` container that decides whereas a request is forwarded to `app-api` for the next security level. The final authentication and the authorization are always performed by the `app-api` container.
 
-## Terms
+The decision follows this matrix:
+
+| URL     | Session | API Key | [PreAuth](#pre-authenticated-access)        | Login | Authorization | Response | Notes |
+|---------|---------|---------|----------------|-------|---------------|----------|-------|
+| public  | *       | *       | *              | *     | *             | `200`    | Whitelisted page |
+| /rest   | Yes     | *       | *              | *     | Granted       | `200`    | Authorization is checked by `app-api` |
+| /rest   | No      | No      | Not configured | *     | Refused       | `401`    | Unauthorized by `app-api`
+| /rest   | No      | Invalid | Not configured | KO    | *             | `403`    | API key refused by `app-api` |
+| /rest   | No      | Valid   | Not configured | OK    | Granted       | `200`    | API key and authorization accepted by `app-api` |
+| /rest   | No      | Valid   | Not configured | OK    | Refused       | `200`    | Unauthorized by `app-api` |
+| (other) | Yes     | *       | *              | *     | Granted       | `200`    | Private, not `/rest` Authorized by `app-api` |
+| (other) | No      | *       | Not configured | *     | Refused       | `403`    ||
+| (other) | No      | *       | Missing        | *     | *             | `401`    ||
+| (other) | No      | *       | Invalid        | KO    | *             | `401`    | Login refused by `app-api` |
+| (other) | No      | *       | Valid          | OK    | Granted       | `200`    | Logged and granted by `app-api` |
+| (other) | No      | *       | Valid          | OK    | Refused       | `403`    | Logged and unauthorized by `app-api` |
+
+### Pre-authenticated access
+A pre-authentication is an authentication performed by a trusted security interface between your users and the `app-ui` container.
+The `PreAuth` filter, can be enabled by the arguments `-Dsecurity.pre-auth-principal=${HEADER_PRINCIPAL}`and `-Dsecurity.pre-auth-credentials=${HEADER_CREDENTIAL}` of `app-ui` at launch time only.
+
+For AWS Cognito placed on an ALB, use `-Dsecurity.pre-auth-principal=X-Amzn-Oidc-Identity -Dsecurity.pre-auth-credentials=X-Amzn-Oidc-Accesstoken`. You should use the right [plugin-id](https://github.com/ligoj/plugin-id) implementation to get the user details. For AWS Cognito, use [plugin-id-cognito](https://github.com/ligoj/plugin-id-cognito).
+
+## URL access granted by RBAC
+This security levels are only there to segregate "types" of users, like administrators and simple users for sample.
+This is a RBAC, top-level URL pattern filter. Users are associated to roles, and permissions are associated to roles.
+More information about this security level is available [there](https://github.com/ligoj/bootstrap/wiki/Security).
+
+This access is dynamical, configuration is stored in a persistent database.
+
+## Resource access
+This security level gives read or write access with propagation (GRANT) option to a resource for another resource. This level can be augmented by a [plugin-id](https://github.com/ligoj/plugin-id) or a IAM provider such as [plugin-iam-node](https://github.com/ligoj/plugin-iam-node).
+
+### Terms
 Many terms are used in this documentations and the definitions will make the lighter further explanations: 
 * User: a user defined in the IAM system
 * Principal: The current authenticated user.
@@ -31,7 +62,7 @@ Many terms are used in this documentations and the definitions will make the lig
 * Project: A team owning a set of subscriptions, see the Subscription documentation
 * Project leader: The main contact of the project, and default manager of the project
 
-Behaviors:
+#### Behaviors:
 * All delegates are applied at real time.
 * System Administrator can always see and manage any resource.
 * A receiver gets the permission for all containers inside the associated delegate's container: inheritance.
@@ -49,12 +80,21 @@ Behaviors:
   * Either the receiver is a company the principal is member of, directly or not. Type is "COMPANY".
 * A project is visible if there is at least one visible group subscribed by this project or, if the principal user is the team leader.
 
-Additional security obfuscation:
+#### Additional security obfuscation:
 * An existing resource but not visible for the principal is exactly reported as a non-existing resource
 * A visible read-only resource updated by the principal is refused and reported in logs as an attempt
 
-Relevant IAM resources:
+#### Relevant IAM resources:
 * GroupResource
 * UserOrgResource
 * CompanyResource
 * AbstractContainerResource
+
+# Login
+
+The enabled login modes is configured only at launch time of the `app-ui` container with `-Dsecurity=${MODE}` argument. The behavior is described in the blow table:
+
+| Mode      | Implementation                                        | Behavior              |
+|-----------|-------------------------------------------------------|-----------------------|
+| `Trusted` | `org.ligoj.app.http.security.TrustedAuthenticationProvider` | Login is always accepted, `app-api` container is not involved. Useful for testing. |
+| `Rest`    | `org.ligoj.app.http.security.RestAuthenticationProvider`    | `/rest/security/login` is called.  |
