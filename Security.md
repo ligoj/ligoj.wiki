@@ -29,8 +29,9 @@ The decision follows this matrix:
 | (other) | No      | *       | Valid          | OK    | Refused       | `403`    | Logged and unauthorized by `app-api` |
 
 ### Pre-authenticated access
-A pre-authentication is an authentication performed by a trusted security interface between your users and the `app-ui` container.
-The `PreAuth` filter, can be enabled by the arguments `-Dsecurity.pre-auth-principal=${HEADER_PRINCIPAL}`and `-Dsecurity.pre-auth-credentials=${HEADER_CREDENTIAL}` of `app-ui` at launch time only.
+A pre-authentication is an authentication performed by a trusted security component between your users and the `app-ui` container. This component forward only trusted request and add specific headers in the forwarded request to the `app-ui` container.
+ 
+The `PreAuth` filter, can be enabled by the arguments `-Dsecurity.pre-auth-principal=${HEADER_PRINCIPAL}` and `-Dsecurity.pre-auth-credentials=${HEADER_CREDENTIAL}` of `app-ui` at launch time only. When these arguments are empty, the `PreAuth` filter is not enabled. When enabled, the corresponding header must be included in the incoming request, otherwise the response will be a `401` error.
 
 For AWS Cognito placed on an ALB, use `-Dsecurity.pre-auth-principal=X-Amzn-Oidc-Identity -Dsecurity.pre-auth-credentials=X-Amzn-Oidc-Accesstoken`. You should use the right [plugin-id](https://github.com/ligoj/plugin-id) implementation to get the user details. For AWS Cognito, use [plugin-id-cognito](https://github.com/ligoj/plugin-id-cognito).
 
