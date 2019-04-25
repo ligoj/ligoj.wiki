@@ -33,7 +33,21 @@ A pre-authentication is an authentication performed by a trusted security compon
  
 The `PreAuth` filter, can be enabled by the arguments `-Dsecurity.pre-auth-principal=${HEADER_PRINCIPAL}` and `-Dsecurity.pre-auth-credentials=${HEADER_CREDENTIAL}` of `app-ui` at launch time only. When these arguments are empty, the `PreAuth` filter is not enabled. When enabled, the corresponding header must be included in the incoming request, otherwise the response will be a `401` error.
 
-For AWS Cognito placed on an ALB, use `-Dsecurity.pre-auth-principal=X-Amzn-Oidc-Identity -Dsecurity.pre-auth-credentials=X-Amzn-Oidc-Accesstoken`. You should use the right [plugin-id](https://github.com/ligoj/plugin-id) implementation to get the user details. For AWS Cognito, use [plugin-id-cognito](https://github.com/ligoj/plugin-id-cognito).
+You should use the right [plugin-id](https://github.com/ligoj/plugin-id) implementation to get the user details. 
+
+| Property                 | Role | Sample |
+|--------------------------|------|--------|
+| security.pre-auth-principal   | Request header name containing the identity of the authenticated user | -Dsecurity.pre-auth-principal=SM_USER |
+| security.pre-auth-credentials | Request header name containing the token to verify | -Dsecurity.pre-auth-credentials=SM_TOKEN |
+| security.pre-auth-logout      | Optional logout relative or absolute URL when user reuests to be logged out| -Dsecurity.pre-auth-logout="https://signin.sample.com|
+
+For AWS Cognito placed on an ALB, use [plugin-id-cognito](https://github.com/ligoj/plugin-id-cognito), and these properties:
+
+| Property                 | Value |
+|--------------------------|-------|
+| security.pre-auth-principal   | X-Amzn-Oidc-Identity    |
+| security.pre-auth-credentials | X-Amzn-Oidc-Accesstoken |
+| security.pre-auth-logout      | (Cognito subdomain)     |
 
 ## URL access granted by RBAC
 This security levels are only there to segregate "types" of users, like administrators and simple users for sample.
