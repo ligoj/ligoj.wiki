@@ -2,7 +2,7 @@ Configuring a development environment
 
 # Tools
 
-## Java code
+## For Java code
 
 * [JSE 13+](http://www.oracle.com/technetwork/java/javase/downloads/index.html) or [Open JDK13](http://jdk.java.net/13/)
 * IDE [IntelliJ](https://www.jetbrains.com/idea/) or [Eclipse (java package)](http://www.eclipse.org/downloads/eclipse-packages/) + [Lombok](https://projectlombok.org/)
@@ -10,7 +10,7 @@ Configuring a development environment
 * (recommended) [Maven 3.5.2+](https://maven.apache.org/download.cgi)
 * A MySQL (or another compatible) database
 
-## Everything else
+## For everything else
 
 * [Visual Studio Code](https://code.visualstudio.com/)
 * npm
