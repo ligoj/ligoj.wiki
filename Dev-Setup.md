@@ -93,4 +93,4 @@ mvn deploy -Dgpg.skip=false -Psources,javadoc,bintray,minify -DskipTests=true
 
 # Setup notices
 
-For java enable, when using Eclipse compiler, enable 'Store information about method parameters (usable with reflection)' in general preferences/Java/Compiler
+For Eclipse compiler, enable 'Store information about method parameters (usable with reflection)' in general preferences/Java/Compiler
