@@ -4,10 +4,12 @@ Configuring a development environment
 
 ## For Java code
 
-* [JSE 13+](http://www.oracle.com/technetwork/java/javase/downloads/index.html) or [Open JDK13](http://jdk.java.net/13/)
-* IDE [IntelliJ](https://www.jetbrains.com/idea/) or [Eclipse (java package)](http://www.eclipse.org/downloads/eclipse-packages/) + [Lombok](https://projectlombok.org/)
+* [JSE 14+](http://www.oracle.com/technetwork/java/javase/downloads/index.html) or [Open JDK14](http://jdk.java.net/14/)
+* Java IDE 
+  * Either [IntelliJ IDEA 2020.1+](https://www.jetbrains.com/idea/)
+  * Either [Eclipse 2020‑03+ (java package)](http://www.eclipse.org/downloads/eclipse-packages/) + [Lombok](https://projectlombok.org/) + Java14 JDT patch from the marketplace for version before 2020‑06.
 * (recommended) [Docker](https://www.docker.com/)
-* (recommended) [Maven 3.5.2+](https://maven.apache.org/download.cgi)
+* (recommended) [Maven 3.6.3+](https://maven.apache.org/download.cgi)
 * A MySQL (or another compatible) database
 
 ## For everything else
@@ -17,7 +19,7 @@ Configuring a development environment
 
 # Database setup
 
-For the below samples, we need a MySQL server for `ligoj-api` container.
+For the below samples, a MySQL server for `ligoj-api` container is needed.
 
 Note: At the first start, schema is updated/created and the initial data is inserted into the database.
 
