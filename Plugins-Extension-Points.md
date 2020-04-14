@@ -7,4 +7,4 @@ This extensions may:
 
 |Layer|Scope|Enablement|
 |--|--|--|
-|UI|Global|Create a file `META-INF/resource/webjars/bootstrap.private.js`. This JS code will be added to the initial JS code. For sample, it's possible to register events, add a menu entry,...|
+|UI|Global|Create a file `META-INF/resource/webjars/bootstrap.private.js`. This JS code will be added to the initial JS code. For sample, it's possible to register an events, to add a menu entry,...|
