@@ -28,7 +28,8 @@ Note: At the first start, schema is updated/created and the initial data is inse
 ```sql
 mysql --user=root
 CREATE DATABASE `ligoj` DEFAULT CHARACTER SET utf8mb4 DEFAULT COLLATE utf8mb4_bin;
-GRANT ALL PRIVILEGES ON `ligoj`.*  TO 'ligoj'@'localhost' IDENTIFIED BY 'ligoj';
+CREATE USER 'ligoj'@'localhost' IDENTIFIED BY 'ligoj';
+GRANT ALL ON `ligoj`.* TO 'ligoj'@'localhost';
 FLUSH PRIVILEGES;
 quit
 ```
