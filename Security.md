@@ -113,3 +113,20 @@ The enabled login modes is configured only at launch time of the `app-ui` contai
 |-----------|-------------------------------------------------------|-----------------------|
 | `Trusted` | `org.ligoj.app.http.security.TrustedAuthenticationProvider` | Login is always accepted, `app-api` container is not involved. Useful for testing. |
 | `Rest`    | `org.ligoj.app.http.security.RestAuthenticationProvider`    | `/rest/security/login` is called.  |
+| `OAuth2Bff`    | `org.ligoj.app.http.security.OAuth2BffAuthenticationProvider`    | Login and logout operation are delegated to external identity provider  |
+
+## `OAuth2Bff` Provider
+
+Sample configuration file [application.properties](app-ui/src/main/resources/application.properties)
+
+``` ini
+# OAuth2 specific overrides
+ligoj.security.oauth2.username-attribute = email
+ligoj.security.login.url = /oauth2/authorization/keycloak
+spring.security.oauth2.client.provider.keycloak.issuer-uri=http://localhost:9083/realms/keycloak
+spring.security.oauth2.client.registration.keycloak.provider=keycloak
+spring.security.oauth2.client.registration.keycloak.authorization-grant-type=authorization_code
+spring.security.oauth2.client.registration.keycloak.client-id=ligoj
+spring.security.oauth2.client.registration.keycloak.client-secret=secret
+spring.security.oauth2.client.registration.keycloak.scope=openid
+```
