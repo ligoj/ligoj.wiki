@@ -13,20 +13,23 @@ The security design is based on the `app-ui` container that decides whereas a re
 
 The decision follows this matrix:
 
-| URL     | Session | API Key | [PreAuth](#pre-authenticated-access)        | Login | Authorization | Response | Notes |
-|---------|---------|---------|----------------|-------|---------------|----------|-------|
-| public  | *       | *       | *              | *     | *             | `200`    | Whitelisted page |
-| /rest   | Yes     | *       | *              | *     | Granted       | `200`    | Authorization is checked by `app-api` |
-| /rest   | No      | No      | Not configured | *     | Refused       | `401`    | Unauthorized by `app-api`
-| /rest   | No      | Invalid | Not configured | KO    | *             | `403`    | API key refused by `app-api` |
-| /rest   | No      | Valid   | Not configured | OK    | Granted       | `200`    | API key and authorization accepted by `app-api` |
-| /rest   | No      | Valid   | Not configured | OK    | Refused       | `200`    | Unauthorized by `app-api` |
-| (other) | Yes     | *       | *              | *     | Granted       | `200`    | Private, not `/rest` Authorized by `app-api` |
-| (other) | No      | *       | Not configured | *     | Refused       | `403`    ||
-| (other) | No      | *       | Missing        | *     | *             | `401`    ||
-| (other) | No      | *       | Invalid        | KO    | *             | `401`    | Login refused by `app-api` |
-| (other) | No      | *       | Valid          | OK    | Granted       | `200`    | Logged and granted by `app-api` |
-| (other) | No      | *       | Valid          | OK    | Refused       | `403`    | Logged and unauthorized by `app-api` |
+| URL               | Session | API Key | [PreAuth](#pre-authenticated-access) | Login | Authorization | Response | Notes                                           |
+| ----------------- | ------- | ------- | ------------------------------------ | ----- | ------------- | -------- | ----------------------------------------------- |
+| public            | *       | *       | *                                    | *     | *             | `200`    | Whitelisted page                                |
+| /rest/*           | Yes     | *       | *                                    | *     | Granted       | `200`    | Authorization is checked by `app-api`           |
+| /rest/*           | No      | No      | Not configured                       | *     | Refused       | `401`    | Unauthorized by `app-api`                       |
+| /rest/*           | No      | Invalid | Not configured                       | KO    | *             | `403`    | API key refused by `app-api`                    |
+| /rest/*           | No      | Valid   | Not configured                       | OK    | Granted       | `200`    | API key and authorization accepted by `app-api` |
+| /rest/*           | No      | Valid   | Not configured                       | OK    | Refused       | `200`    | Unauthorized by `app-api`                       |
+| /rest/*           | No      | Valid   | Not configured                       | OK    | Refused       | `200`    | Unauthorized by `app-api`                       |
+| /login-by-api-key | No      | Valid   | Not configured                       | OK    | Is admin      | `200`    | Only administrators can use this feature        |
+| /login-by-api-key | No      | *       | *                                    | OK    | Not admin     | `302`    | Redirection to login form or OAuth page.        |
+| (other)           | Yes     | *       | *                                    | *     | Granted       | `200`    | Private, not `/rest` Authorized by `app-api`    |
+| (other)           | No      | *       | Not configured                       | *     | Refused       | `403`    |                                                 |
+| (other)           | No      | *       | Missing                              | *     | *             | `401`    |                                                 |
+| (other)           | No      | *       | Invalid                              | KO    | *             | `401`    | Login refused by `app-api`                      |
+| (other)           | No      | *       | Valid                                | OK    | Granted       | `200`    | Logged and granted by `app-api`                 |
+| (other)           | No      | *       | Valid                                | OK    | Refused       | `403`    | Logged and unauthorized by `app-api`            |
 
 ### Pre-authenticated access
 A pre-authentication is an authentication performed by a trusted security component between your users and the `app-ui` container. This component forward only trusted request and add specific headers in the forwarded request to the `app-ui` container.
@@ -35,16 +38,16 @@ The `PreAuth` filter, can be enabled by the arguments `-Dsecurity.pre-auth-princ
 
 You should use the right [plugin-id](https://github.com/ligoj/plugin-id) implementation to get the user details. 
 
-| Property                 | Role | Sample |
-|--------------------------|------|--------|
-| security.pre-auth-principal   | Request header name containing the identity of the authenticated user | -Dsecurity.pre-auth-principal=SM_USER |
-| security.pre-auth-credentials | Request header name containing the token to verify | -Dsecurity.pre-auth-credentials=SM_TOKEN |
-| security.pre-auth-logout      | Optional logout relative or absolute URL when user reuests to be logged out| -Dsecurity.pre-auth-logout="https://signin.sample.com|
+| Property                      | Role                                                                        | Sample                                                |
+| ----------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------- |
+| security.pre-auth-principal   | Request header name containing the identity of the authenticated user       | -Dsecurity.pre-auth-principal=SM_USER                 |
+| security.pre-auth-credentials | Request header name containing the token to verify                          | -Dsecurity.pre-auth-credentials=SM_TOKEN              |
+| security.pre-auth-logout      | Optional logout relative or absolute URL when user reuests to be logged out | -Dsecurity.pre-auth-logout="https://signin.sample.com |
 
 For AWS Cognito placed on an ALB, use [plugin-id-cognito](https://github.com/ligoj/plugin-id-cognito), and these properties:
 
-| Property                 | Value |
-|--------------------------|-------|
+| Property                      | Value                   |
+| ----------------------------- | ----------------------- |
 | security.pre-auth-principal   | X-Amzn-Oidc-Identity    |
 | security.pre-auth-credentials | X-Amzn-Oidc-Accesstoken |
 | security.pre-auth-logout      | (Cognito subdomain)     |
@@ -109,11 +112,11 @@ Many terms are used in this documentations and the definitions will make the lig
 
 The enabled login modes is configured only at launch time of the `app-ui` container with `-Dsecurity=${MODE}` argument. The behavior is described in the blow table:
 
-| Mode      | Implementation                                        | Behavior              |
-|-----------|-------------------------------------------------------|-----------------------|
-| `Trusted` | `org.ligoj.app.http.security.TrustedAuthenticationProvider` | Login is always accepted, `app-api` container is not involved. Useful for testing. |
-| `Rest`    | `org.ligoj.app.http.security.RestAuthenticationProvider`    | `/rest/security/login` is called.  |
-| `OAuth2Bff`    | `org.ligoj.app.http.security.OAuth2BffAuthenticationProvider`    | Login and logout operation are delegated to external identity provider  |
+| Mode        | Implementation                                                | Behavior                                                                           |
+| ----------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `Trusted`   | `org.ligoj.app.http.security.TrustedAuthenticationProvider`   | Login is always accepted, `app-api` container is not involved. Useful for testing. |
+| `Rest`      | `org.ligoj.app.http.security.RestAuthenticationProvider`      | `/rest/security/login` is called.                                                  |
+| `OAuth2Bff` | `org.ligoj.app.http.security.OAuth2BffAuthenticationProvider` | Login and logout operation are delegated to external identity provider             |
 
 ## `OAuth2Bff` Provider
 
