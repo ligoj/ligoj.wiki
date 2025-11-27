@@ -13,23 +13,23 @@ The security design is based on the `app-ui` container that decides whereas a re
 
 The decision follows this matrix:
 
-| URL               | Session | API Key | [PreAuth](#pre-authenticated-access) | Login | Authorization | Response | Notes                                           |
-| ----------------- | ------- | ------- | ------------------------------------ | ----- | ------------- | -------- | ----------------------------------------------- |
-| public            | *       | *       | *                                    | *     | *             | `200`    | Whitelisted page                                |
-| /rest/*           | Yes     | *       | *                                    | *     | Granted       | `200`    | Authorization is checked by `app-api`           |
-| /rest/*           | No      | No      | Not configured                       | *     | Refused       | `401`    | Unauthorized by `app-api`                       |
-| /rest/*           | No      | Invalid | Not configured                       | KO    | *             | `403`    | API key refused by `app-api`                    |
-| /rest/*           | No      | Valid   | Not configured                       | OK    | Granted       | `200`    | API key and authorization accepted by `app-api` |
-| /rest/*           | No      | Valid   | Not configured                       | OK    | Refused       | `200`    | Unauthorized by `app-api`                       |
-| /rest/*           | No      | Valid   | Not configured                       | OK    | Refused       | `200`    | Unauthorized by `app-api`                       |
-| /login-by-api-key | No      | Valid   | Not configured                       | OK    | Is admin      | `200`    | Only administrators can use this feature        |
-| /login-by-api-key | No      | *       | *                                    | OK    | Not admin     | `302`    | Redirection to login form or OAuth page.        |
-| (other)           | Yes     | *       | *                                    | *     | Granted       | `200`    | Private, not `/rest` Authorized by `app-api`    |
-| (other)           | No      | *       | Not configured                       | *     | Refused       | `403`    |                                                 |
-| (other)           | No      | *       | Missing                              | *     | *             | `401`    |                                                 |
-| (other)           | No      | *       | Invalid                              | KO    | *             | `401`    | Login refused by `app-api`                      |
-| (other)           | No      | *       | Valid                                | OK    | Granted       | `200`    | Logged and granted by `app-api`                 |
-| (other)           | No      | *       | Valid                                | OK    | Refused       | `403`    | Logged and unauthorized by `app-api`            |
+| URL               | Session | API Key | [PreAuth](#pre-authenticated-access) | Login | Auth.     | Response | Notes                                           |
+| ----------------- | ------- | ------- | ------------------------------------ | ----- | --------- | -------- | ----------------------------------------------- |
+| public            | *       | *       | *                                    | *     | *         | `200`    | Whitelisted page                                |
+| /rest/*           | Yes     | *       | *                                    | *     | Granted   | `200`    | Authorization is checked by `app-api`           |
+| /rest/*           | No      | No      | Not configured                       | *     | Refused   | `401`    | Unauthorized by `app-api`                       |
+| /rest/*           | No      | Invalid | Not configured                       | KO    | *         | `403`    | API key refused by `app-api`                    |
+| /rest/*           | No      | Valid   | Not configured                       | OK    | Granted   | `200`    | API key and authorization accepted by `app-api` |
+| /rest/*           | No      | Valid   | Not configured                       | OK    | Refused   | `200`    | Unauthorized by `app-api`                       |
+| /rest/*           | No      | Valid   | Not configured                       | OK    | Refused   | `200`    | Unauthorized by `app-api`                       |
+| /login-by-api-key | No      | Valid   | Not configured                       | OK    | Is admin  | `200`    | Only administrators can use this feature        |
+| /login-by-api-key | No      | *       | *                                    | OK    | Not admin | `302`    | Redirection to login form or OAuth page.        |
+| (other)           | Yes     | *       | *                                    | *     | Granted   | `200`    | Private, not `/rest` Authorized by `app-api`    |
+| (other)           | No      | *       | Not configured                       | *     | Refused   | `403`    |                                                 |
+| (other)           | No      | *       | Missing                              | *     | *         | `401`    |                                                 |
+| (other)           | No      | *       | Invalid                              | KO    | *         | `401`    | Login refused by `app-api`                      |
+| (other)           | No      | *       | Valid                                | OK    | Granted   | `200`    | Logged and granted by `app-api`                 |
+| (other)           | No      | *       | Valid                                | OK    | Refused   | `403`    | Logged and unauthorized by `app-api`            |
 
 ### Pre-authenticated access
 A pre-authentication is an authentication performed by a trusted security component between your users and the `app-ui` container. This component forward only trusted request and add specific headers in the forwarded request to the `app-ui` container.
@@ -116,7 +116,16 @@ The enabled login modes is configured only at launch time of the `app-ui` contai
 | ----------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `Trusted`   | `org.ligoj.app.http.security.TrustedAuthenticationProvider`   | Login is always accepted, `app-api` container is not involved. Useful for testing. |
 | `Rest`      | `org.ligoj.app.http.security.RestAuthenticationProvider`      | `/rest/security/login` is called.                                                  |
-| `OAuth2Bff` | `org.ligoj.app.http.security.OAuth2BffAuthenticationProvider` | Login and logout operation are delegated to external identity provider             |
+| `OAuth2Bff` | `org.ligoj.app.http.security.OAuth2BffAuthenticationProvider` | Login and logout operations are delegated to external OAuth2 identity provider     |
+
+## `/login-by-api-key` Provider
+
+In a browser, whatever the provider selected, the URL `http://localhost:8080/ligoj/login-by-api-key?api-key=API_KEY&api-user=API_USER` bypass the login process and directly grants a session to the user.
+
+The contraints are:
+* The `API_USER` is an administrator, must have at least one API permission `.*`. This feature is only available for administrators.
+* The provided `API_KEY` is a valid API key for the `API_USER`.
+
 
 ## `OAuth2Bff` Provider
 
@@ -124,12 +133,20 @@ Sample configuration file [application.properties](app-ui/src/main/resources/app
 
 ``` ini
 # OAuth2 specific overrides
+security = OAuth2Bff
 ligoj.security.oauth2.username-attribute = email
 ligoj.security.login.url = /oauth2/authorization/keycloak
-spring.security.oauth2.client.provider.keycloak.issuer-uri=http://localhost:9083/realms/keycloak
-spring.security.oauth2.client.registration.keycloak.provider=keycloak
-spring.security.oauth2.client.registration.keycloak.authorization-grant-type=authorization_code
-spring.security.oauth2.client.registration.keycloak.client-id=ligoj
-spring.security.oauth2.client.registration.keycloak.client-secret=secret
-spring.security.oauth2.client.registration.keycloak.scope=openid
+spring.security.oauth2.client.provider.keycloak.issuer-uri = http://localhost:9083/realms/keycloak
+spring.security.oauth2.client.registration.keycloak.provider =  keycloak
+spring.security.oauth2.client.registration.keycloak.authorization-grant-type = authorization_code
+spring.security.oauth2.client.registration.keycloak.client-id = ligoj
+spring.security.oauth2.client.registration.keycloak.client-secret = secret
+spring.security.oauth2.client.registration.keycloak.scope = openid
 ```
+
+Corresponding Keycloak configuration::
+- Root URL = http://localhost:8080/ligoj/
+- Home URL = http://localhost:8080/ligoj/
+- Redirect Login URI: http://localhost:8080/ligoj/login/oauth2/code/keycloak
+- Redirect Logout URI: http://localhost:8080/ligoj/oauth2/authorization/keycloak?logout
+
