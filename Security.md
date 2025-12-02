@@ -120,12 +120,23 @@ The enabled login modes is configured only at launch time of the `app-ui` contai
 
 ## `/login-by-api-key` Provider
 
-In a browser, whatever the provider selected, the URL `http://localhost:8080/ligoj/login-by-api-key?api-key=API_KEY&api-user=API_USER` bypass the login process and directly grants a session to the user.
+In a browser, whatever the provider selected, the URL `http://localhost:8080/ligoj/login-by-api-key?api-key=API_KEY&api-user=API_USER` bypasses the login process and directly grants a session to the user.
 
 The contraints are:
 * The `API_USER` is an administrator, must have at least one API permission `.*`. This feature is only available for administrators.
 * The provided `API_KEY` is a valid API key for the `API_USER`.
 * The feature must be enabled. `ligoj.security.login-by-api-key` is `false` by default
+
+### Deep dive behavior
+
+Timeline:
+- A special authentication provider is placed before the standard provider and listen the `/login-by-api-key` path. This provider only enabled when `ligoj.security.login-by-api-key` is `true`.
+- `API_KEY` and `API_USER` query parameters must be present and not empty. If not, a `400` is returned
+- The API `/session` endpoint s called with these crdentials in order to check the credentials and to retrieve the permissions of this user. If the call failed, a `401` is returned
+- One of the API user permissions must match `pattern=.*` and `method=DELETE`. If not, a `401 is returned`.
+- When succeeded, a stateful session is created in WEB container and a `302 /` is returned.
+
+
 
 
 ## `OAuth2Bff` Provider
