@@ -125,6 +125,7 @@ In a browser, whatever the provider selected, the URL `http://localhost:8080/lig
 The contraints are:
 * The `API_USER` is an administrator, must have at least one API permission `.*`. This feature is only available for administrators.
 * The provided `API_KEY` is a valid API key for the `API_USER`.
+* The feature must be enabled. `ligoj.security.login-by-api-key` is `false` by default
 
 
 ## `OAuth2Bff` Provider
